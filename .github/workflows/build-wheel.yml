@@ -56,7 +56,7 @@ jobs:
           fi
 
           # Build wheel in Docker container
-          docker run --rm -v $PWD:/io $DOCKER_IMAGE bash -c "
+          docker run --rm -e GITHUB_TOKEN -v $PWD:/io $DOCKER_IMAGE bash -c "
             yum install -y gcc gcc-c++ make &&
             mkdir -p /io/artifacts /io/src/c2pa/libs &&
             rm -rf /io/dist /io/build &&
