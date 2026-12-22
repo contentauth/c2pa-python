@@ -963,11 +963,18 @@ class TestBuilderWithThreads(unittest.TestCase):
                 "name": "python_test",
                 "version": "0.0.1",
             }],
-            "claim_version": 1,
+            "claim_version": 2,
             "format": "image/jpeg",
             "title": "Python Test Image",
             "ingredients": [],
             "assertions": [
+                {
+                    "label": "c2pa.actions",
+                    "data": {"actions": [{
+                        "action": "c2pa.created",
+                        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation",
+                    }]},
+                },
                 {
                     'label': 'com.unit.test',
                     'data': {
@@ -991,11 +998,18 @@ class TestBuilderWithThreads(unittest.TestCase):
                 "name": "python_test_1",
                 "version": "0.0.1",
             }],
-            "claim_version": 1,
+            "claim_version": 2,
             "format": "image/jpeg",
             "title": "Python Test Image 1",
             "ingredients": [],
             "assertions": [
+                {
+                    "label": "c2pa.actions",
+                    "data": {"actions": [{
+                        "action": "c2pa.created",
+                        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation",
+                    }]},
+                },
                 {
                     'label': 'com.unit.test',
                     'data': {
@@ -1019,11 +1033,18 @@ class TestBuilderWithThreads(unittest.TestCase):
                 "name": "python_test_2",
                 "version": "0.0.1",
             }],
-            "claim_version": 1,
+            "claim_version": 2,
             "format": "image/jpeg",
             "title": "Python Test Image 2",
             "ingredients": [],
             "assertions": [
+                {
+                    "label": "c2pa.actions",
+                    "data": {"actions": [{
+                        "action": "c2pa.created",
+                        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation",
+                    }]},
+                },
                 {
                     'label': 'com.unit.test',
                     'data': {
@@ -1101,9 +1122,9 @@ class TestBuilderWithThreads(unittest.TestCase):
                     active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
 
                     # Verify the correct manifest was used
-                    expected_claim_generator = f"python_test_{2 if thread_id % 2 == 0 else 1}/0.0.1"
+                    expected_claim_generator = f"python_test_{2 if thread_id % 2 == 0 else 1}"
                     self.assertEqual(
-                        active_manifest["claim_generator"],
+                        active_manifest["claim_generator_info"][0]["name"],
                         expected_claim_generator)
 
                     # Verify the author is correct
@@ -1167,9 +1188,9 @@ class TestBuilderWithThreads(unittest.TestCase):
                 active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
 
                 # Verify the correct manifest was written
-                expected_claim_generator = f"python_test_{thread_id}/0.0.1"
+                expected_claim_generator = f"python_test_{thread_id}"
                 self.assertEqual(
-                    active_manifest["claim_generator"],
+                    active_manifest["claim_generator_info"][0]["name"],
                     expected_claim_generator)
                 self.assertEqual(
                     active_manifest["title"],
@@ -1219,8 +1240,8 @@ class TestBuilderWithThreads(unittest.TestCase):
 
         # Verify the manifests are different
         self.assertNotEqual(
-            active_manifest1["claim_generator"],
-            active_manifest2["claim_generator"])
+            active_manifest1["claim_generator_info"][0]["name"],
+            active_manifest2["claim_generator_info"][0]["name"])
         self.assertNotEqual(
             active_manifest1["title"],
             active_manifest2["title"])
@@ -1322,12 +1343,12 @@ class TestBuilderWithThreads(unittest.TestCase):
 
                     # Verify the correct manifest was used
                     if thread_id % 3 == 0:
-                        expected_claim_generator = "python_test/0.0.1"
+                        expected_claim_generator = "python_test"
                     else:
-                        expected_claim_generator = f"python_test_{expected_thread}/0.0.1"
+                        expected_claim_generator = f"python_test_{expected_thread}"
 
                     self.assertEqual(
-                        active_manifest["claim_generator"],
+                        active_manifest["claim_generator_info"][0]["name"],
                         expected_claim_generator)
 
                     # Verify the author is correct
@@ -1421,8 +1442,8 @@ class TestBuilderWithThreads(unittest.TestCase):
 
                 # Verify final manifest
                 self.assertEqual(
-                    active_manifest["claim_generator"],
-                    "python_test_1/0.0.1")
+                    active_manifest["claim_generator_info"][0]["name"],
+                    "python_test_1")
                 self.assertEqual(
                     active_manifest["title"],
                     "Python Test Image 1")
@@ -1499,8 +1520,8 @@ class TestBuilderWithThreads(unittest.TestCase):
 
                 # Verify final manifest
                 self.assertEqual(
-                    active_manifest["claim_generator"],
-                    "python_test_1/0.0.1")
+                    active_manifest["claim_generator_info"][0]["name"],
+                    "python_test_1")
                 self.assertEqual(
                     active_manifest["title"],
                     "Python Test Image 1")
@@ -1581,8 +1602,8 @@ class TestBuilderWithThreads(unittest.TestCase):
 
                 # Verify manifest data
                 self.assertEqual(
-                    active_manifest["claim_generator"],
-                    "python_test_1/0.0.1")
+                    active_manifest["claim_generator_info"][0]["name"],
+                    "python_test_1")
                 self.assertEqual(
                     active_manifest["title"],
                     "Python Test Image 1")
@@ -1669,8 +1690,8 @@ class TestBuilderWithThreads(unittest.TestCase):
 
                 # Verify manifest data
                 self.assertEqual(
-                    active_manifest["claim_generator"],
-                    "python_test_1/0.0.1")
+                    active_manifest["claim_generator_info"][0]["name"],
+                    "python_test_1")
                 self.assertEqual(
                     active_manifest["title"],
                     "Python Test Image 1")
@@ -1748,14 +1769,14 @@ class TestBuilderWithThreads(unittest.TestCase):
 
                     # Verify the correct manifest was used
                     if thread_id == 1:
-                        expected_claim_generator = "python_test_1/0.0.1"
+                        expected_claim_generator = "python_test_1"
                         expected_author = "Tester One"
                     else:
-                        expected_claim_generator = "python_test_2/0.0.1"
+                        expected_claim_generator = "python_test_2"
                         expected_author = "Tester Two"
 
                     self.assertEqual(
-                        active_manifest["claim_generator"],
+                        active_manifest["claim_generator_info"][0]["name"],
                         expected_claim_generator)
 
                     # Verify the author is correct
@@ -1808,8 +1829,8 @@ class TestBuilderWithThreads(unittest.TestCase):
 
         # Verify the manifests are different
         self.assertNotEqual(
-            active_manifest1["claim_generator"],
-            active_manifest2["claim_generator"])
+            active_manifest1["claim_generator_info"][0]["name"],
+            active_manifest2["claim_generator_info"][0]["name"])
         self.assertNotEqual(
             active_manifest1["title"],
             active_manifest2["title"])
@@ -1845,10 +1866,10 @@ class TestBuilderWithThreads(unittest.TestCase):
 
                     # Verify the correct manifest was used
                     if thread_id == 1:
-                        expected_claim_generator = "python_test_1/0.0.1"
+                        expected_claim_generator = "python_test_1"
                         expected_author = "Tester One"
                     else:
-                        expected_claim_generator = "python_test_2/0.0.1"
+                        expected_claim_generator = "python_test_2"
                         expected_author = "Tester Two"
 
                     # Store results for final verification
@@ -1859,7 +1880,7 @@ class TestBuilderWithThreads(unittest.TestCase):
 
                     # Verify manifest data
                     self.assertEqual(
-                        active_manifest["claim_generator"],
+                        active_manifest["claim_generator_info"][0]["name"],
                         expected_claim_generator)
 
                     # Verify the author is correct
@@ -1914,8 +1935,8 @@ class TestBuilderWithThreads(unittest.TestCase):
 
         # Verify the manifests are different
         self.assertNotEqual(
-            active_manifest1["claim_generator"],
-            active_manifest2["claim_generator"])
+            active_manifest1["claim_generator_info"][0]["name"],
+            active_manifest2["claim_generator_info"][0]["name"])
         self.assertNotEqual(
             active_manifest1["title"],
             active_manifest2["title"])
@@ -2136,8 +2157,8 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
                     json_data = reader.json()
                     manifest_store = json.loads(json_data)
                     active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
-                    expected_claim_generator = f"python_test_{2 if thread_id % 2 == 0 else 1}/0.0.1"
-                    self.assertEqual(active_manifest["claim_generator"], expected_claim_generator)
+                    expected_claim_generator = f"python_test_{2 if thread_id % 2 == 0 else 1}"
+                    self.assertEqual(active_manifest["claim_generator_info"][0]["name"], expected_claim_generator)
                     for assertion in active_manifest["assertions"]:
                         if assertion["label"] == "com.unit.test":
                             self.assertEqual(assertion["data"]["author"][0]["name"], expected_author)
@@ -2185,7 +2206,7 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
                 json_data = reader.json()
                 manifest_store = json.loads(json_data)
                 active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
-                self.assertEqual(active_manifest["claim_generator"], f"python_test_{thread_id}/0.0.1")
+                self.assertEqual(active_manifest["claim_generator_info"][0]["name"], f"python_test_{thread_id}")
                 self.assertEqual(active_manifest["title"], f"Python Test Image {thread_id}")
                 for assertion in active_manifest["assertions"]:
                     if assertion["label"] == "com.unit.test":
@@ -2209,7 +2230,7 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
         manifest_store2 = json.loads(reader2.json())
         active_manifest1 = manifest_store1["manifests"][manifest_store1["active_manifest"]]
         active_manifest2 = manifest_store2["manifests"][manifest_store2["active_manifest"]]
-        self.assertNotEqual(active_manifest1["claim_generator"], active_manifest2["claim_generator"])
+        self.assertNotEqual(active_manifest1["claim_generator_info"][0]["name"], active_manifest2["claim_generator_info"][0]["name"])
         self.assertNotEqual(active_manifest1["title"], active_manifest2["title"])
         output1.close()
         output2.close()
@@ -2273,8 +2294,8 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
                     json_data = reader.json()
                     manifest_store = json.loads(json_data)
                     active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
-                    expected_claim_generator = "python_test/0.0.1" if thread_id % 3 == 0 else f"python_test_{expected_thread}/0.0.1"
-                    self.assertEqual(active_manifest["claim_generator"], expected_claim_generator)
+                    expected_claim_generator = "python_test" if thread_id % 3 == 0 else f"python_test_{expected_thread}"
+                    self.assertEqual(active_manifest["claim_generator_info"][0]["name"], expected_claim_generator)
                     for assertion in active_manifest["assertions"]:
                         if assertion["label"] == "com.unit.test":
                             self.assertEqual(assertion["data"]["author"][0]["name"], expected_author)
@@ -2342,7 +2363,7 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
                 json_data = reader.json()
                 manifest_store = json.loads(json_data)
                 active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
-                self.assertEqual(active_manifest["claim_generator"], "python_test_1/0.0.1")
+                self.assertEqual(active_manifest["claim_generator_info"][0]["name"], "python_test_1")
                 self.assertEqual(active_manifest["title"], "Python Test Image 1")
                 for assertion in active_manifest["assertions"]:
                     if assertion["label"] == "com.unit.test":
@@ -2399,7 +2420,7 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
                     json_data = reader.json()
                     manifest_store = json.loads(json_data)
                     active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
-                self.assertEqual(active_manifest["claim_generator"], "python_test_1/0.0.1")
+                self.assertEqual(active_manifest["claim_generator_info"][0]["name"], "python_test_1")
                 self.assertEqual(active_manifest["title"], "Python Test Image 1")
                 for assertion in active_manifest["assertions"]:
                     if assertion["label"] == "com.unit.test":
@@ -2453,7 +2474,7 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
                     json_data = reader.json()
                     manifest_store = json.loads(json_data)
                     active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
-                self.assertEqual(active_manifest["claim_generator"], "python_test_1/0.0.1")
+                self.assertEqual(active_manifest["claim_generator_info"][0]["name"], "python_test_1")
                 self.assertEqual(active_manifest["title"], "Python Test Image 1")
                 for assertion in active_manifest["assertions"]:
                     if assertion["label"] == "com.unit.test":
@@ -2505,7 +2526,7 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
                     json_data = reader.json()
                     manifest_store = json.loads(json_data)
                     active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
-                self.assertEqual(active_manifest["claim_generator"], "python_test_1/0.0.1")
+                self.assertEqual(active_manifest["claim_generator_info"][0]["name"], "python_test_1")
                 self.assertEqual(active_manifest["title"], "Python Test Image 1")
                 for assertion in active_manifest["assertions"]:
                     if assertion["label"] == "com.unit.test":
@@ -2548,14 +2569,14 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
                     manifest_store = json.loads(json_data)
                     active_manifest = manifest_store["manifests"][manifest_store["active_manifest"]]
                     if thread_id == 1:
-                        expected_claim_generator = "python_test_1/0.0.1"
+                        expected_claim_generator = "python_test_1"
                         expected_author = "Tester One"
                     else:
-                        expected_claim_generator = "python_test_2/0.0.1"
+                        expected_claim_generator = "python_test_2"
                         expected_author = "Tester Two"
                     with thread_lock:
                         thread_results[thread_id] = {'manifest': active_manifest}
-                    self.assertEqual(active_manifest["claim_generator"], expected_claim_generator)
+                    self.assertEqual(active_manifest["claim_generator_info"][0]["name"], expected_claim_generator)
                     for assertion in active_manifest["assertions"]:
                         if assertion["label"] == "com.unit.test":
                             self.assertEqual(assertion["data"]["author"][0]["name"], expected_author)
@@ -2584,7 +2605,7 @@ class TestContextualBuilderWithThreads(TestBuilderWithThreads):
         manifest_store2 = json.loads(reader2.json())
         active_manifest1 = manifest_store1["manifests"][manifest_store1["active_manifest"]]
         active_manifest2 = manifest_store2["manifests"][manifest_store2["active_manifest"]]
-        self.assertNotEqual(active_manifest1["claim_generator"], active_manifest2["claim_generator"])
+        self.assertNotEqual(active_manifest1["claim_generator_info"][0]["name"], active_manifest2["claim_generator_info"][0]["name"])
         self.assertNotEqual(active_manifest1["title"], active_manifest2["title"])
         output1.close()
         output2.close()

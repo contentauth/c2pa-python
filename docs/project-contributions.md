@@ -48,6 +48,47 @@ This command:
 - Copies the appropriate libraries for your platform from `artifacts/` to `src/c2pa/libs/`
 - Installs the package in development mode, so you can make changes to the Python code without reinstalling.
 
+### Preflighting c2pa-rs 0.93 from source
+
+The temporary [`c2pa-rs-preflight-ref.txt`](../c2pa-rs-preflight-ref.txt) pins
+`contentauth/c2pa-rs` to `29acc00234e300d548d87a2bd9405879ea80137d`
+(`0.93.0-dev`). Its presence enables the source-build PR workflow on macOS,
+Linux (x86-64 and ARM64), and Windows (x86-64 and ARM64). The ordinary build
+and wheel workflows still use the published release in
+`c2pa-native-version.txt`; no unpublished release artifacts are downloaded.
+
+To reproduce the preflight locally, start from this repository's root with a
+Rust toolchain installed:
+
+```bash
+make create-venv && source .venv/bin/activate
+make install-deps
+git clone https://github.com/contentauth/c2pa-rs.git .venv/c2pa-rs
+git -C .venv/c2pa-rs checkout --detach "$(cat c2pa-rs-preflight-ref.txt)"
+export C2PA_RS_PATH="$PWD/.venv/c2pa-rs"
+make build-from-source
+export C2PA_PREFLIGHT_RUN=1
+python -c "import c2pa; print(c2pa.sdk_version())"
+make test
+make check-format
+```
+
+The macOS source build defaults to universal2 and needs both Rust targets
+(`rustup target add aarch64-apple-darwin x86_64-apple-darwin`).
+For a host-only Apple Silicon build, set
+`C2PA_LIBS_PLATFORM=aarch64-apple-darwin` before building. Use
+`EXTRA_BUILD_ARGS="--debug"` with `make build-from-source` for a debug build.
+The source build stages the actual compiled library into both `artifacts/`
+and `src/c2pa/libs/`; do not run `make download-native-artifacts` afterward,
+which would replace it with the published library.
+
+`C2PA_PREFLIGHT_RUN=1` makes the SDK version test read the expected version
+from the upstream Cargo package through `C2PA_RS_PATH`, rather than the
+published-release pin. Keep those variables set when running the tests.
+When 0.93 is released, remove the temporary preflight ref, update
+`c2pa-native-version.txt` to the real release tag, and repeat validation
+against its published artifacts before preparing a Python release.
+
 ## Building wheels
 
 Build the wheel for your platform (from the root of the repository):
