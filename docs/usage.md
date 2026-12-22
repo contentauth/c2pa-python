@@ -27,11 +27,19 @@ All of `Builder`, `Reader`, `Signer`, `Context`, and `Settings` support context 
 ## Define manifest JSON
 
 The Python library works with both file-based and stream-based operations.
-In both cases, the manifest JSON string defines the C2PA manifest to add to an asset. For example:
+In both cases, the manifest JSON string defines the C2PA manifest to add to an asset.
+
+Use v2 claims for new signatures: omit `claim_version` (v2 is the default),
+or set it to `2`. Starting with c2pa-rs 0.93, explicitly requesting
+`"claim_version": 1` fails when signing; existing v1 assets can still be read
+and used as ingredients. V2 reader output identifies the application through
+`claim_generator_info`, rather than the legacy `claim_generator` string.
+
+For example:
 
 ```py
 manifest_json = json.dumps({
-    "claim_generator": "python_test/0.1",
+    "claim_generator_info": [{"name": "python_test", "version": "0.1"}],
     "assertions": [
     {
       "label": "cawg.training-mining",

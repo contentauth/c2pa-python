@@ -384,6 +384,7 @@ class TestReader(unittest.TestCase):
             # Check the returned manifest label/key
             expected_label = "contentauth:urn:uuid:c85a2b90-f1a0-4aa4-b17f-f938b475804e"
             self.assertEqual(active_manifest["label"], expected_label)
+            self.assertEqual(active_manifest["claim_version"], 1)
 
     def test_get_manifest(self):
         with open(self.testPath, "rb") as file:
@@ -1555,7 +1556,7 @@ class TestBuilderWithSigner(unittest.TestCase):
                 "name": "python_test",
                 "version": "0.0.1",
             }],
-            "claim_version": 1,
+            "claim_version": 2,
             "format": "image/jpeg",
             "title": "Python Test Image",
             "ingredients": [],
@@ -1938,24 +1939,41 @@ class TestBuilderWithSigner(unittest.TestCase):
             output.close()
 
     def test_streams_sign_with_es256_alg_v1_manifest(self):
-        with open(self.testPath, "rb") as file:
-            builder = Builder(self.manifestDefinition)
-            output = io.BytesIO(bytearray())
-            builder.sign(self.signer, "image/jpeg", file, output)
+        manifest = dict(self.manifestDefinition, claim_version=1)
+
+        native_version = tuple(
+            int(part) for part in sdk_version().split("-", 1)[0].split("."))
+
+        with self._local_signer() as signer, Builder(manifest) as builder, \
+                open(self.testPath, "rb") as source, io.BytesIO() as output:
+            if native_version >= (0, 93, 0):
+                with self.assertRaisesRegex(Error.Other, "unsupported claim_version 1"):
+                    builder.sign(signer, "image/jpeg", source, output)
+            else:
+                builder.sign(signer, "image/jpeg", source, output)
+                output.seek(0)
+                with Reader("image/jpeg", output) as reader:
+                    self.assertEqual(reader.get_active_manifest()["claim_version"], 1)
+
+    def test_v2_signing_preserves_v1_ingredient(self):
+        with self._local_signer() as signer, Builder(self.manifestDefinitionV2) as builder, \
+                open(self.testPath, "rb") as source, io.BytesIO() as output:
+            builder.add_ingredient(
+                {"title": "legacy.jpg", "relationship": "componentOf"},
+                "image/jpeg", source)
+            source.seek(0)
+            builder.sign(signer, "image/jpeg", source, output)
             output.seek(0)
-            reader = Reader("image/jpeg", output)
-            json_data = reader.json()
-            self.assertIn("Python Test", json_data)
-            self.assertIn("Valid", json_data)
 
-            # Write buffer to file
-            # output.seek(0)
-            # with open('/target_path', 'wb') as f:
-            #     f.write(output.getbuffer())
+            with Reader("image/jpeg", output) as reader:
+                active = reader.get_active_manifest()
+                self.assertEqual(active["claim_version"], 2)
+                self.assertEqual(active["claim_generator_info"][0]["name"], "python_test")
+                legacy_label = active["ingredients"][0]["active_manifest"]
+                self.assertEqual(reader.get_manifest(legacy_label)["claim_version"], 1)
+                self.assertEqual(reader.get_validation_state(), "Valid")
 
-            output.close()
-
-    def test_streams_sign_with_es256_alg_v1_manifest_to_existing_empty_file(self):
+    def test_streams_sign_with_es256_alg_v2_manifest_to_existing_empty_file(self):
         test_file_name = os.path.join(self.data_dir, "temp_data", "temp_signing.jpg")
         # Ensure tmp directory exists
         os.makedirs(os.path.dirname(test_file_name), exist_ok=True)
@@ -1984,7 +2002,7 @@ class TestBuilderWithSigner(unittest.TestCase):
             if os.path.exists(temp_dir) and not os.listdir(temp_dir):
                 os.rmdir(temp_dir)
 
-    def test_streams_sign_with_es256_alg_v1_manifest_to_new_dest_file(self):
+    def test_streams_sign_with_es256_alg_v2_manifest_to_new_dest_file(self):
         test_file_name = os.path.join(self.data_dir, "temp_data", "temp_signing.jpg")
         # Ensure tmp directory exists
         os.makedirs(os.path.dirname(test_file_name), exist_ok=True)
@@ -4685,7 +4703,7 @@ class TestBuilderWithSigner(unittest.TestCase):
                 "name": "python_test_unicode_テスト",
                 "version": "0.0.1",
             }],
-            "claim_version": 1,
+            "claim_version": 2,
             "format": "image/jpeg",
             "title": "Python Test Image with Unicode: テスト test",
             "ingredients": [],
@@ -6350,7 +6368,7 @@ class TestLegacyAPI(unittest.TestCase):
                 "name": "python_internals_test",
                 "version": "0.0.1",
             }],
-            "claim_version": 1,
+            "claim_version": 2,
             "format": "image/jpeg",
             "title": "Python Test Image",
             "ingredients": [],
@@ -6360,7 +6378,8 @@ class TestLegacyAPI(unittest.TestCase):
                     "data": {
                         "actions": [
                             {
-                                "action": "c2pa.opened"
+                                "action": "c2pa.created",
+                                "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation",
                             }
                         ]
                     }

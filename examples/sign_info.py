@@ -57,17 +57,13 @@ signer_info = c2pa.C2paSignerInfo(
 )
 
 # Create a manifest definition as a dictionary
-# This examples signs using a V1 manifest
-# Note that this is a v1 spec manifest (legacy)
+# New signatures use v2 claims; c2pa-rs 0.93 no longer signs v1 claims.
 manifest_definition = {
-    "claim_generator": "python_example",
     "claim_generator_info": [{
         "name": "python_example",
         "version": "0.0.1",
     }],
-    # This manifest uses v1 claims,
-    # so the version 1 must be explicitly set.
-    "claim_version": 1,
+    "claim_version": 2,
     "format": "image/jpeg",
     "title": "Python Example Image",
     "ingredients": [],
